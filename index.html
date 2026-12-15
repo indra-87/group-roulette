@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>그룹별 룰렛 추첨</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            grid-column: 1 / -1;
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .input-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"], textarea {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            font-family: 'Noto Sans KR', sans-serif;
+            resize: vertical;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            min-height: 120px;
+        }
+
+        select {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            background: white;
+            cursor: pointer;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-btn {
+            background: #667eea;
+            color: white;
+        }
+
+        .add-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .group-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .group-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 15px;
+            border-radius: 15px;
+            color: white;
+            text-align: center;
+        }
+
+        .group-card.group2 {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .group-card.group3 {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .group-card h3 {
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .group-btns {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .group-btn {
+            background: rgba(255,255,255,0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 18px;
+            backdrop-filter: blur(10px);
+        }
+
+        .group-btn:hover {
+            background: rgba(255,255,255,0.5);
+        }
+
+        .participants-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .participant-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+
+        .participant-item:hover {
+            transform: translateX(5px);
+        }
+
+        .participant-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex: 1;
+        }
+
+        .group-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .badge-1 { background: #f5576c; }
+        .badge-2 { background: #00f2fe; }
+        .badge-3 { background: #38f9d7; }
+
+        .participant-name {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .weight-info {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .participant-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .control-btn {
+            background: #667eea;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 16px;
+            min-width: 35px;
+        }
+
+        .control-btn:hover {
+            background: #5568d3;
+        }
+
+        .delete-btn {
+            background: #ff4757;
+        }
+
+        .delete-btn:hover {
+            background: #ee5a6f;
+        }
+
+        .roulette-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .roulette-wheel {
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            position: relative;
+            border: 8px solid #333;
+            box-shadow: 0 0 30px rgba(0,0,0,0.3);
+            transform: rotate(0deg);
+            background: #f0f0f0;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+        
+        .roulette-wheel.spinning {
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+        }
+        
+        .roulette-wheel svg {
+            display: block;
+        }
+
+        .roulette-pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 40px solid #ff4757;
+            z-index: 10;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+        }
+
+        .roulette-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            border: 6px solid #333;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            color: #667eea;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .spin-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 15px 35px;
+            font-size: 18px;
+            border-radius: 50px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            min-width: 180px;
+        }
+
+        .spin-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+        }
+
+        .spin-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .winner-display {
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 28px;
+            font-weight: bold;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .stats {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            text-align: center;
+        }
+
+        .stat-item {
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .winner-card {
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            padding: 20px;
+            border-radius: 15px;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+
+        .winner-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .winner-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .winner-number {
+            background: rgba(255,255,255,0.3);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .winner-time {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .winner-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .winner-group-info {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .winner-card.new {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 그룹별 룰렛 추첨 시스템</h1>
+        
+        <!-- 참가자 관리 패널 -->
+        <div class="panel">
+            <h2>👥 참가자 관리</h2>
+            
+            <div class="input-section">
+                <textarea id="participantNames" placeholder="참가자 이름 입력 (한 줄에 한 명씩 입력하세요)&#10;예시:&#10;홍길동&#10;김철수&#10;이영희" rows="5"></textarea>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <select id="groupSelect">
+                        <option value="1">그룹 1</option>
+                        <option value="2">그룹 2</option>
+                        <option value="3">그룹 3</option>
+                    </select>
+                    <button class="add-btn" onclick="addParticipants()">일괄 추가</button>
+                    <button class="add-btn" style="background: #38d39f;" onclick="clearInput()">입력 초기화</button>
+                </div>
+            </div>
+
+            <div class="group-controls">
+                <div class="group-card group1">
+                    <h3>그룹 1</h3>
+                    <div class="group-btns">
+                        <button class="group-btn" onclick="adjustGroupWeight(1, 1)">+</button>
+                        <button class="group-btn" onclick="adjustGroupWeight(1, -1)">−</button>
+                    </div>
+                </div>
+                <div class="group-card group2">
+                    <h3>그룹 2</h3>
+                    <div class="group-btns">
+                        <button class="group-btn" onclick="adjustGroupWeight(2, 1)">+</button>
+                        <button class="group-btn" onclick="adjustGroupWeight(2, -1)">−</button>
+                    </div>
+                </div>
+                <div class="group-card group3">
+                    <h3>그룹 3</h3>
+                    <div class="group-btns">
+                        <button class="group-btn" onclick="adjustGroupWeight(3, 1)">+</button>
+                        <button class="group-btn" onclick="adjustGroupWeight(3, -1)">−</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="participants-list" id="participantsList"></div>
+
+            <div class="stats">
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalCount">0</div>
+                        <div class="stat-label">총 참가자</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalWeight">0</div>
+                        <div class="stat-label">총 비율</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="drawCount">0</div>
+                        <div class="stat-label">추첨 횟수</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 룰렛 패널 -->
+        <div class="panel">
+            <h2>🎰 룰렛 추첨</h2>
+            
+            <div class="roulette-container">
+                <div style="position: relative;">
+                    <div class="roulette-pointer"></div>
+                    <div class="roulette-wheel" id="rouletteWheel">
+                        <div class="roulette-center">START</div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 15px; flex-wrap: wrap; justify-content: center;">
+                    <button class="spin-btn" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);" onclick="shuffleParticipants()">
+                        🔀 위치 랜덤 배치
+                    </button>
+                    <button class="spin-btn" id="spinBtn" onclick="spinRoulette()">
+                        🎲 추첨 시작
+                    </button>
+                </div>
+
+                <div class="winner-display" id="winnerDisplay">
+                    당첨자가 여기에 표시됩니다
+                </div>
+            </div>
+        </div>
+
+        <!-- 당첨자 목록 패널 -->
+        <div class="panel" style="grid-column: 1 / -1;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="margin-bottom: 0;">🏆 당첨자 목록</h2>
+                <button class="add-btn" style="background: #ff4757;" onclick="clearWinnerHistory()">목록 초기화</button>
+            </div>
+            
+            <div id="winnerHistoryList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px;">
+                <div style="grid-column: 1 / -1; text-align: center; color: #999; padding: 40px;">
+                    아직 당첨자가 없습니다.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let participants = [];
+        let isSpinning = false;
+        let drawCounter = 0;
+        let winnerHistory = [];
+
+        // 이름에 < > & 등이 들어가도 화면이 깨지지 않도록 처리
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+
+        function shuffleParticipants() {
+            if (participants.length === 0) {
+                alert('참가자를 먼저 추가해주세요.');
+                return;
+            }
+
+            // Fisher-Yates 알고리즘으로 배열 섞기
+            for (let i = participants.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [participants[i], participants[j]] = [participants[j], participants[i]];
+            }
+
+            // 룰렛 회전 애니메이션 효과
+            const wheel = document.getElementById('rouletteWheel');
+            wheel.classList.add('spinning');
+            
+            // 1바퀴 빠르게 회전
+            const currentRotation = parseFloat(wheel.style.transform.replace('rotate(', '').replace('deg)', '')) || 0;
+            wheel.style.transition = 'transform 0.5s ease-out';
+            wheel.style.transform = `rotate(${currentRotation + 360}deg)`;
+            
+            setTimeout(() => {
+                wheel.classList.remove('spinning');
+                wheel.style.transition = '';
+                const finalRotation = (currentRotation + 360) % 360;
+                wheel.style.transform = `rotate(${finalRotation}deg)`;
+                updateDisplay();
+            }, 500);
+        }
+
+        function addParticipants() {
+            const nameInput = document.getElementById('participantNames');
+            const groupSelect = document.getElementById('groupSelect');
+            const names = nameInput.value.split('\n').map(name => name.trim()).filter(name => name !== '');
+            
+            if (names.length === 0) {
+                alert('참가자 이름을 입력해주세요.');
+                return;
+            }
+
+            const selectedGroup = parseInt(groupSelect.value);
+            let addedCount = 0;
+
+            names.forEach(name => {
+                // 중복 체크
+                const isDuplicate = participants.some(p => p.name === name && p.group === selectedGroup);
+                
+                if (!isDuplicate) {
+                    const participant = {
+                        id: Date.now() + addedCount,
+                        name: name,
+                        group: selectedGroup,
+                        weight: 1
+                    };
+                    participants.push(participant);
+                    addedCount++;
+                }
+            });
+
+            nameInput.value = '';
+            updateDisplay();
+            
+            if (addedCount > 0) {
+                alert(`${addedCount}명의 참가자가 그룹 ${selectedGroup}에 추가되었습니다.`);
+            }
+        }
+        
+        function clearInput() {
+            document.getElementById('participantNames').value = '';
+        }
+
+        function removeParticipant(id) {
+            participants = participants.filter(p => p.id !== id);
+            updateDisplay();
+        }
+
+        function adjustWeight(id, change) {
+            const participant = participants.find(p => p.id === id);
+            if (participant) {
+                participant.weight = Math.max(0, participant.weight + change);
+                if (participant.weight === 0) {
+                    if (confirm(`${participant.name}의 비율이 0이 되었습니다. 참가자를 삭제하시겠습니까?`)) {
+                        removeParticipant(id);
+                        return;
+                    } else {
+                        participant.weight = 1;
+                    }
+                }
+                updateDisplay();
+            }
+        }
+
+        function adjustGroupWeight(group, change) {
+            participants.forEach(p => {
+                if (p.group === group) {
+                    p.weight = Math.max(1, p.weight + change);
+                }
+            });
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const listContainer = document.getElementById('participantsList');
+            listContainer.innerHTML = '';
+
+            const sortedParticipants = [...participants].sort((a, b) => {
+                if (a.group !== b.group) return a.group - b.group;
+                return a.name.localeCompare(b.name);
+            });
+
+            sortedParticipants.forEach(p => {
+                const totalWeight = getTotalWeight();
+                const percentage = totalWeight > 0 ? ((p.weight / totalWeight) * 100).toFixed(1) : 0;
+                
+                const item = document.createElement('div');
+                item.className = 'participant-item';
+                item.innerHTML = `
+                    <div class="participant-info">
+                        <span class="group-badge badge-${p.group}">그룹 ${p.group}</span>
+                        <span class="participant-name">${escapeHtml(p.name)}</span>
+                        <span class="weight-info">비율: ${p.weight} (${percentage}%)</span>
+                    </div>
+                    <div class="participant-controls">
+                        <button class="control-btn" onclick="adjustWeight(${p.id}, 1)">+</button>
+                        <button class="control-btn" onclick="adjustWeight(${p.id}, -1)">−</button>
+                        <button class="control-btn delete-btn" onclick="removeParticipant(${p.id})">삭제</button>
+                    </div>
+                `;
+                listContainer.appendChild(item);
+            });
+
+            updateStats();
+            drawRoulette();
+        }
+
+        function updateStats() {
+            document.getElementById('totalCount').textContent = participants.length;
+            document.getElementById('totalWeight').textContent = getTotalWeight();
+            document.getElementById('drawCount').textContent = drawCounter;
+        }
+
+        function getTotalWeight() {
+            return participants.reduce((sum, p) => sum + p.weight, 0);
+        }
+
+        function drawRoulette() {
+            const wheel = document.getElementById('rouletteWheel');
+            const totalWeight = getTotalWeight();
+            
+            if (totalWeight === 0) {
+                wheel.innerHTML = '<div class="roulette-center">START</div>';
+                return;
+            }
+
+            const colors = {
+                1: '#ff6b9d',
+                2: '#4facfe',
+                3: '#43e97b'
+            };
+
+            const centerX = 200;
+            const centerY = 200;
+            const radius = 192;
+            
+            let currentAngle = 0;
+            let svgPaths = '';
+            let textElements = '';
+
+            participants.forEach((p, index) => {
+                const segmentAngle = (p.weight / totalWeight) * 360;
+                const startAngle = currentAngle;
+                const endAngle = currentAngle + segmentAngle;
+                
+                // 각도를 라디안으로 변환 (12시 방향부터 시작)
+                const startRad = (startAngle - 90) * Math.PI / 180;
+                const endRad = (endAngle - 90) * Math.PI / 180;
+                
+                // 시작점과 끝점 계산
+                const x1 = centerX + radius * Math.cos(startRad);
+                const y1 = centerY + radius * Math.sin(startRad);
+                const x2 = centerX + radius * Math.cos(endRad);
+                const y2 = centerY + radius * Math.sin(endRad);
+                
+                // large arc flag
+                const largeArc = segmentAngle > 180 ? 1 : 0;
+                
+                // SVG path 생성
+                svgPaths += `
+                    <path d="M ${centerX} ${centerY} L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} Z"
+                          fill="${colors[p.group]}" 
+                          stroke="white" 
+                          stroke-width="2"/>
+                `;
+                
+                // 텍스트 위치 계산 (섹션 중앙)
+                const middleAngle = (startAngle + endAngle) / 2;
+                const textRad = (middleAngle - 90) * Math.PI / 180;
+                const textRadius = radius * 0.7;
+                const textX = centerX + textRadius * Math.cos(textRad);
+                const textY = centerY + textRadius * Math.sin(textRad);
+                
+                // 텍스트 회전 각도
+                const textRotation = middleAngle;
+                
+                textElements += `
+                    <text x="${textX}" 
+                          y="${textY}" 
+                          fill="white" 
+                          font-size="16" 
+                          font-weight="bold" 
+                          text-anchor="middle" 
+                          dominant-baseline="middle"
+                          transform="rotate(${textRotation}, ${textX}, ${textY})"
+                          style="text-shadow: 2px 2px 4px rgba(0,0,0,0.5); pointer-events: none;">
+                        ${escapeHtml(p.name)}
+                    </text>
+                `;
+                
+                currentAngle += segmentAngle;
+            });
+
+            wheel.innerHTML = `
+                <svg width="100%" height="100%" viewBox="0 0 400 400" style="position: absolute; top: 0; left: 0;">
+                    ${svgPaths}
+                    ${textElements}
+                </svg>
+                <div class="roulette-center">START</div>
+            `;
+        }
+
+        function spinRoulette() {
+            if (isSpinning) return;
+            if (participants.length === 0) {
+                alert('참가자를 먼저 추가해주세요.');
+                return;
+            }
+
+            isSpinning = true;
+            const spinBtn = document.getElementById('spinBtn');
+            const wheel = document.getElementById('rouletteWheel');
+            const winnerDisplay = document.getElementById('winnerDisplay');
+            
+            spinBtn.disabled = true;
+            winnerDisplay.textContent = '추첨 중...';
+
+            const winner = selectWinner();
+            const totalWeight = getTotalWeight();
+            
+            // 당첨자가 위치한 각도 계산 (섹션의 중간 지점)
+            let targetAngle = 0;
+            for (let p of participants) {
+                const segmentAngle = (p.weight / totalWeight) * 360;
+                if (p.id === winner.id) {
+                    targetAngle += segmentAngle / 2;
+                    break;
+                }
+                targetAngle += segmentAngle;
+            }
+            
+            // 포인터는 위쪽(12시 방향)에 고정되어 있으므로
+            // 당첨자 섹션이 위쪽으로 오도록 회전
+            // 360 - targetAngle로 계산하여 반대 방향으로 회전
+            const spins = 5;
+            const adjustedAngle = 360 - targetAngle;
+            const finalRotation = 360 * spins + adjustedAngle;
+            
+            // 회전 시작
+            wheel.classList.add('spinning');
+            wheel.style.transform = `rotate(${finalRotation}deg)`;
+
+            setTimeout(() => {
+                isSpinning = false;
+                spinBtn.disabled = false;
+                wheel.classList.remove('spinning');
+                
+                winnerDisplay.innerHTML = `
+                    🎉 당첨자: <span style="color: #ffd700;">${escapeHtml(winner.name)}</span> 
+                    (그룹 ${winner.group})
+                `;
+                
+                drawCounter++;
+                adjustWeight(winner.id, -1);
+                
+                // 당첨자 기록 추가
+                addWinnerToHistory(winner);
+                
+                // 다음 추첨을 위해 현재 각도 유지
+                const currentRotation = finalRotation % 360;
+                wheel.style.transform = `rotate(${currentRotation}deg)`;
+            }, 4000);
+        }
+
+        function addWinnerToHistory(winner) {
+            const now = new Date();
+            const timeString = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+            
+            winnerHistory.unshift({
+                ...winner,
+                drawNumber: drawCounter,
+                time: timeString
+            });
+            
+            updateWinnerHistoryDisplay();
+        }
+
+        function updateWinnerHistoryDisplay() {
+            const listContainer = document.getElementById('winnerHistoryList');
+            
+            if (winnerHistory.length === 0) {
+                listContainer.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; color: #999; padding: 40px;">
+                        아직 당첨자가 없습니다.
+                    </div>
+                `;
+                return;
+            }
+            
+            listContainer.innerHTML = winnerHistory.map((w, index) => `
+                <div class="winner-card ${index === 0 ? 'new' : ''}">
+                    <div class="winner-card-header">
+                        <span class="winner-number">#${w.drawNumber}</span>
+                        <span class="winner-time">${w.time}</span>
+                    </div>
+                    <div class="winner-name">🏆 ${escapeHtml(w.name)}</div>
+                    <div class="winner-group-info">그룹 ${w.group}</div>
+                </div>
+            `).join('');
+        }
+
+        function clearWinnerHistory() {
+            if (winnerHistory.length === 0) {
+                alert('당첨자 목록이 비어있습니다.');
+                return;
+            }
+            
+            if (confirm('당첨자 목록을 모두 삭제하시겠습니까?')) {
+                winnerHistory = [];
+                updateWinnerHistoryDisplay();
+            }
+        }
+
+        function selectWinner() {
+            const totalWeight = getTotalWeight();
+            let random = Math.random() * totalWeight;
+            
+            for (let participant of participants) {
+                random -= participant.weight;
+                if (random <= 0) {
+                    return participant;
+                }
+            }
+            
+            return participants[0];
+        }
+
+        updateDisplay();
+    </script>
+</body>
+</html>
